@@ -1,0 +1,2 @@
+1. Open terminal in your project folder.
+2. run the script via command: node generate-gallery.js

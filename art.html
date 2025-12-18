@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Art Gallery</title>
+
+  <!-- Favicons -->
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
+  <link rel="icon" sizes="16x16" href="assets/favicon-16x16.png?v=2" />
+  <link rel="icon" sizes="32x32" href="assets/favicon-32x32.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=2" />
+  <link rel="manifest" href="site.webmanifest" />
+
+  <!-- Apple PWA meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Groklet – The Mascot Token" />
+  <meta property="og:description" content="Trademark filed. Not associated with xAI." />
+  <meta property="og:image" content="https://groklet.netlify.app/assets/pre.jpg" />
+  <meta property="og:image:alt" content="Groklet background preview image" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://groklet.netlify.app/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Groklet – The Mascot Token" />
+  <meta name="twitter:description" content="Trademark filed. Not associated with xAI." />
+  <meta name="twitter:image" content="https://groklet.netlify.app/assets/pre.jpg" />
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay">
+    <main class="container">
+      <h1>Art Gallery</h1>
+
+      <!-- Back to Main Page button at top -->
+      <div class="gallery-buttons">
+        <a href="index.html" class="btn">Back to Main Page</a>
+      </div>
+
+      <!-- Gallery grid -->
+      <div class="gallery" id="gallery"></div>
+
+      <!-- Back to Top button at bottom -->
+      <div class="gallery-buttons bottom">
+        <button onclick="window.scrollTo({top:0, behavior:'smooth'})" class="btn">Back to Top</button>
+      </div>
+
+      <!-- Full-size popup -->
+      <div class="popup" id="popup">
+        <span class="close" id="closePopup">&times;</span>
+        <img id="popupImg" src="" alt="Full-size image">
+        <button id="prevBtn">&#10094;</button>
+        <button id="nextBtn">&#10095;</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const gallery = document.getElementById('gallery');
+    const popup = document.getElementById('popup');
+    const popupImg = document.getElementById('popupImg');
+    const closePopup = document.getElementById('closePopup');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let images = [];
+    let currentIndex = 0;
+
+    fetch('art.json')
+      .then(res => res.json())
+      .then(data => {
+        images = data;
+        images.forEach((src, index) => {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = `Image ${index + 1}`;
+          img.classList.add('gallery-img');
+          img.addEventListener('click', () => openPopup(index));
+          gallery.appendChild(img);
+        });
+      });
+
+    function openPopup(index) {
+      currentIndex = index;
+      popupImg.src = images[currentIndex];
+      popup.style.display = 'flex';
+    }
+
+    function closePopupFunc() {
+      popup.style.display = 'none';
+    }
+
+    function showNext() {
+      currentIndex = (currentIndex + 1) % images.length;
+      popupImg.src = images[currentIndex];
+    }
+
+    function showPrev() {
+      currentIndex = (currentIndex - 1 + images.length) % images.length;
+      popupImg.src = images[currentIndex];
+    }
+
+    closePopup.addEventListener('click', closePopupFunc);
+    nextBtn.addEventListener('click', showNext);
+    prevBtn.addEventListener('click', showPrev);
+    popup.addEventListener('click', (e) => { if(e.target === popup) closePopupFunc(); });
+  </script>
+</body>
+</html>
